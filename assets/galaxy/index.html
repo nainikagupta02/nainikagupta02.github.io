@@ -12,8 +12,8 @@
 <style>
 /* ---------------------------------------------------------------
    layout concept: a force-directed "star map" with two lenses ;
-   suns are either disciplines (what fields the work spans) or
-   approach stages (how the work actually gets done); switching
+   suns are either research areas (what fields the work spans) or
+   approaches (how the work actually gets done); switching
    lenses re-forms the same stars into a different constellation.
    color: plotly's own look; white canvas, slate-blue chart text,
    its default qualitative palette for the suns.
@@ -34,19 +34,14 @@
 
   --c-genomics:#EF553B;
   --c-imaging:#636EFA;
-  --c-survival:#AB63FA;
-  --c-statsepi:#00CC96;
   --c-ml:#FFA15A;
   --c-systems:#19D3F3;
-  --c-dataeng:#FF6692;
   --c-structural:#51C56A;
   --c-clinical:#F45DA8;
-  --c-scicomm:#D8A200;
-  --c-nlp:#A65A3A;
 
   --c-eda:#636EFA;
   --c-feateng:#EF553B;
-  --c-stats:#00CC96;
+  --c-modeling:#00CC96;
   --c-validation:#AB63FA;
   --c-interp:#FFA15A;
   --c-usability:#19D3F3;
@@ -318,7 +313,7 @@ header p{
     <p id="headerBlurb"></p>
     <div class="controls">
       <div class="lens-switch">
-        <button class="pill-btn active" data-lens="discipline">by discipline</button>
+        <button class="pill-btn active" data-lens="discipline">by research area</button>
         <button class="pill-btn" data-lens="approach">by approach</button>
       </div>
       <button class="pill-btn ghost" data-action="reset" style="margin-left:auto;">reset view</button>
@@ -345,26 +340,21 @@ header p{
 ----------------------------------------------------------------- */
 
 const disciplineDefs = [
-  { id:'cat-genomics',    label:'genomics & bioinformatics',      color:'var(--c-genomics)',   desc:'RNA-seq, variant calling, and pipeline engineering for sequencing data.' },
-  { id:'cat-imaging',     label:'imaging & pathology',            color:'var(--c-imaging)',    desc:'Histopathology, MRI, and image segmentation pipelines.' },
-  { id:'cat-survival',    label:'survival analysis',              color:'var(--c-survival)',   desc:'Cox models, landmark analysis, and time-to-event methods.' },
-  { id:'cat-statsepi',    label:'statistics & epidemiology',      color:'var(--c-statsepi)',   desc:'Hypothesis testing, causal and epidemiologic methods.' },
-  { id:'cat-ml',          label:'machine learning',               color:'var(--c-ml)',         desc:'Predictive modeling, evaluation, and interpretation.' },
-  { id:'cat-nlp',         label:'natural language processing',    color:'var(--c-nlp)',        desc:'Language models and classification of clinical text.' },
-  { id:'cat-systems',     label:'systems & mechanistic modeling', color:'var(--c-systems)',    desc:'ODEs/PDEs, agent-based models, Boolean networks.' },
-  { id:'cat-dataeng',     label:'data engineering',               color:'var(--c-dataeng)',    desc:'SQL, pipelines, and large cohort data wrangling.' },
-  { id:'cat-structural',  label:'structural biology',             color:'var(--c-structural)', desc:'Molecular docking and structure visualization.' },
-  { id:'cat-clinical',    label:'clinical',                       color:'var(--c-clinical)',   desc:'Patient assessment and clinical chart review.' },
-  { id:'cat-scicomm',     label:'science communication',          color:'var(--c-scicomm)',    desc:'Literature review and public-facing science writing.' },
+  { id:'cat-imaging', label:'imaging & computational pathology', color:'var(--c-imaging)', desc:'Histopathology, MRI, tissue features, and image-based prediction.' },
+  { id:'cat-genomics', label:'genomics & molecular biology', color:'var(--c-genomics)', desc:'Gene expression, perturbations, mutations, and molecular mechanisms.' },
+  { id:'cat-clinical', label:'clinical & population health', color:'var(--c-clinical)', desc:'Patient outcomes, healthcare use, environmental exposures, and population studies.' },
+  { id:'cat-ml', label:'machine learning & language models', color:'var(--c-ml)', desc:'Predictive learning, perturbation models, clinical text classification, and recommendation systems.' },
+  { id:'cat-systems', label:'systems & mechanistic biology', color:'var(--c-systems)', desc:'Agent-based simulations, biological networks, and mechanistic ODE/PDE models.' },
+  { id:'cat-structural', label:'structural biology', color:'var(--c-structural)', desc:'Protein-ligand interactions, molecular docking, and structure analysis.' },
 ];
 
 const approachDefs = [
-  { id:'app-eda',        label:'eda & preprocessing',    color:'var(--c-eda)',        desc:'Curating and exploring data through imputation, deconvolution, and cohort assembly before modeling starts.' },
-  { id:'app-feateng',    label:'feature engineering',    color:'var(--c-feateng)',    desc:'Turning raw variables into model-ready features, grouped and scoped to avoid leakage.' },
-  { id:'app-stats',      label:'statistical testing',    color:'var(--c-stats)',      desc:'Hypothesis tests and correction for multiple comparisons, not just a single reported p-value.' },
-  { id:'app-validation', label:'validation & leakage control', color:'var(--c-validation)', desc:'External or held-out validation, frozen train-only thresholds, and preregistered negative controls.' },
-  { id:'app-interp',     label:'interpretation',         color:'var(--c-interp)',     desc:'Explaining what a model actually learned and connecting it back to the domain.' },
-  { id:'app-usability',  label:'real-world usability',   color:'var(--c-usability)',  desc:'Building something others can run, such as a CLI, a containerized pipeline, or an interoperable export.' },
+  { id:'app-eda', label:'data preparation & quality', color:'var(--c-eda)', desc:'Assembling cohorts, handling missing data, preparing images and molecular inputs, and checking data quality.' },
+  { id:'app-feateng', label:'features & representations', color:'var(--c-feateng)', desc:'Turning expression, images, and healthcare records into useful features and representations.' },
+  { id:'app-modeling', label:'modelling & simulation', color:'var(--c-modeling)', desc:'Fitting predictive and statistical models, or simulating biological systems and molecular interactions.' },
+  { id:'app-validation', label:'evaluation & validation', color:'var(--c-validation)', desc:'Comparing models and checking evidence through cross-validation, external cohorts, statistical tests, and controls.' },
+  { id:'app-interp', label:'interpretation & biological insight', color:'var(--c-interp)', desc:'Understanding model behaviour and connecting coefficients, attributions, pathways, simulations, and literature to the domain.' },
+  { id:'app-usability', label:'reproducible workflows & deployment', color:'var(--c-usability)', desc:'Making work repeatable and usable through pipelines, experiment tracking, containers, reports, and prediction services.' },
 ];
 
 const entries = [
@@ -372,57 +362,57 @@ const entries = [
     org:'Center for Computational Medicine & Clinical AI, UChicago', who:'PI: Dr. Madeleine Torcasso', when:'May–Aug 2026',
     blurb:"Built a Docker-containerized Nextflow/Python pipeline for prostate H&E whole-slide images on an HPC cluster, integrating color deconvolution, Cellpose nuclear segmentation, epithelial and stromal nuclei classification, and nuclear morphology features. Worked with radiologists and pathologists to compare pathomic and co-registered HM-MRI features across 73 cancerous and benign regions using statistical tests, FDR correction, ROC/AUC, and Spearman correlation.",
     tools:["Python", "Nextflow", "Docker", "HPC", "Cellpose", "Nuclear morphology", "FDR correction", "ROC/AUC"],
-    cats:['cat-imaging','cat-statsepi','cat-dataeng'],
-    approach:["app-eda", "app-feateng", "app-stats", "app-usability"] },
+    cats:["cat-imaging"],
+    approach:["app-eda", "app-feateng", "app-validation", "app-usability"] },
 
   { id:'exp-componc', name:'Bioinformatics Programmer',
     org:'Computational Oncology Unit, UChicago Comprehensive Cancer Center', who:'Directors: Ahmed Fadiel & Kunle Odunsi', when:'Apr–Aug 2026',
     blurb:"Developed a Python/R survival-analysis pipeline for the TCIA MU-Glioma-Post cohort of 203 patients and 594 MRI scans. Reconstructed tumor volumes from NIfTI masks and applied left-truncated Cox and landmark models to assess associations between longitudinal tumor burden and survival. Also helped validate a web-based RNA-seq platform on neuroblastoma data and co-drafted a review on agentic AI in prostate cancer, with manuscripts in preparation and in review.",
     tools:["Python", "R", "Cox regression", "Landmark models", "NIfTI", "RNA-seq"],
-    cats:['cat-survival','cat-genomics','cat-clinical'],
-    approach:["app-eda", "app-feateng", "app-validation", "app-interp"] },
+    cats:["cat-imaging", "cat-genomics", "cat-clinical"],
+    approach:["app-eda", "app-modeling", "app-validation", "app-interp"] },
 
   { id:'exp-iisc', name:"Research Intern",
     org:'Cancer Systems Biology Lab, IISc Bangalore', who:'PI: Dr. Mohit Kumar Jolly', when:'Jan–May 2025',
     blurb:"Developed two 2D agent-based models in R to simulate epithelial-mesenchymal spatial dynamics. One used Gillespie stochastic simulation for density-dependent growth with Gaussian-weighted interaction fields and mechanical constraints. The other modeled adhesion-mediated migration through discrete time steps, contact formation and breaking, and neighbor-biased movement.",
     tools:['R','Agent-based modeling','Gillespie SSA'],
-    cats:['cat-systems'],
-    approach:[] },
+    cats:["cat-systems"],
+    approach:["app-modeling", "app-interp"] },
 
   { id:'exp-amgen', name:'Amgen Foundation Scholar',
     org:'School of Pharmaceutical Sciences, Tsinghua University', who:'PI: Dr. Haidong Tang', when:'Jun–Aug 2024',
     blurb:"Selected as one of ten Amgen Scholars across Asia. Analyzed PD-L1 knockout RNA-seq data from MDA-MB-231 cells using DESeq2, identifying 306 ferroptosis-related differentially expressed genes and 10 hub genes through enrichment and protein interaction analyses. Conducted survival and drug-signature analyses, supported MC38 cell culture and PD-L1 knockdown with FACS validation, and presented the findings at symposia in Tokyo and Bangalore.",
     tools:["R", "DESeq2", "RNA-seq", "KEGG/GO", "Cytoscape", "Enrichr", "Survival analysis", "FACS"],
-    cats:['cat-genomics','cat-survival','cat-clinical'],
-    approach:['app-stats','app-interp'] },
+    cats:["cat-genomics"],
+    approach:["app-eda", "app-validation", "app-interp"] },
 
   { id:'exp-iitb', name:'Summer Intern',
     org:'Biomolecular Engineering Lab, IIT Bombay', who:'PI: Dr. Ganesh A. Viswanathan', when:'Jun–Aug 2023',
     blurb:"Constructed a Boolean network model of TNF-induced cell death spanning 32 species and 21 reactions in MATLAB with CellNetAnalyzer. Computed logical steady states and simulated targeted inhibitors across apoptosis, pyroptosis, and necroptosis pathways.",
     tools:['MATLAB','CellNetAnalyzer','Boolean networks'],
-    cats:['cat-systems'],
-    approach:[] },
+    cats:["cat-systems"],
+    approach:["app-modeling", "app-interp"] },
 
   { id:'exp-mosaic', name:"Summer Intern",
     org:'Molecular Omics, Structure & Image Computing Lab, Plaksha University', who:'PI: Dr. Monika Sharma', when:'Aug–Sep 2022',
     blurb:"Investigated binding of SAHA (Vorinostat) to HDAC2, HDAC8, COX1, and COX2. Prepared proteins and ligands, performed docking, selected residues, and aligned proteins using AutoDock Vina, then examined stable complexes and binding affinities in PyMOL.",
     tools:['AutoDock Vina','PyMOL'],
-    cats:['cat-structural'],
-    approach:[] },
+    cats:["cat-structural"],
+    approach:["app-eda", "app-modeling", "app-interp"] },
 
   { id:'exp-dtsa', name:'Research Intern',
     org:'Diagnostics & Therapeutics for Sustainable Agriculture, Plaksha University', who:'PI: Dr. Navjot Kaur', when:'May–Nov 2022',
     blurb:'Reviewed CRISPR biology and its agricultural applications, researching the ecological impact, public perception, and regulatory frameworks of CRISPR crops. Authored a popular science article in The Morung Express.',
     tools:['Literature review','Science writing'],
-    cats:['cat-scicomm','cat-genomics'],
-    approach:[] },
+    cats:["cat-genomics"],
+    approach:["app-interp"] },
 
   { id:'exp-artemis', name:'Student Intern',
     org:'Stroke & Neurointervention Unit, Artemis Agrim Institute of Neurosciences', who:null, when:'2020',
     blurb:"Worked alongside neurologists supporting tele-consultations for 46 post-stroke patients during COVID-19 using Barthel Index and PHQ-9 assessments. Contributed to a poster on stroke risk factors and awareness gaps, presented at VANU Translating Bedside Teachings to Advanced Clinical Practice in 2021.",
     tools:['Barthel Index','PHQ-9','Clinical assessment'],
-    cats:['cat-clinical'],
-    approach:[] },
+    cats:["cat-clinical"],
+    approach:["app-eda", "app-interp"] },
 
   { id:"proj-owl",
     name:"Interpretable Prostate Cancer Recurrence Prediction",
@@ -432,39 +422,39 @@ const entries = [
     blurb:"Built an interpretable pipeline predicting prostate cancer recurrence from H&E whole-slide images using Virchow2, additive multiple-instance learning, and a stratified Cox loss. Achieved a cross-validated C-index of 0.702 on 508 patients. Developed exact, centered tile-level attribution heatmaps, reproducible tissue groups, and automated clinical reports, packaged as an offline Docker container.",
     github:"https://github.com/nainikagupta02/owl_challenge",
     tools:["Python", "Virchow2", "Multiple-instance learning", "Stratified Cox loss", "C-index", "Tile-level attribution", "Docker"],
-    cats:["cat-imaging", "cat-survival", "cat-ml"],
-    approach:["app-feateng", "app-validation", "app-interp", "app-usability"] },
+    cats:["cat-imaging", "cat-clinical", "cat-ml"],
+    approach:["app-feateng", "app-modeling", "app-validation", "app-interp", "app-usability"] },
 
   { id:'proj-scperturbeval', name:'scPerturbEval',
     org:'The University of Chicago', who:'Dr. Aly Khan', when:"Apr–Jun 2026",
     blurb:"Built a modular Scanpy/AnnData-based Python framework for evaluating single-cell perturbation predictions with more than 15 metrics, including GSEA pathway enrichment, across raw, PCA, and differentially expressed gene spaces. Trained six baselines, including ridge regression, a PyTorch MLP, and an encoder-decoder, and benchmarked a flow-matching model using four-fold cross-validation on differential-expression and pathway recovery.",
     github:"https://github.com/nainikagupta02/scperturbevalv2",
     tools:["Python", "Scanpy", "AnnData", "PyTorch", "Ridge regression", "PCA", "GSEA", "Cross-validation"],
-    cats:['cat-ml','cat-genomics','cat-statsepi'],
-    approach:['app-validation','app-usability'] },
+    cats:["cat-genomics", "cat-ml"],
+    approach:["app-feateng", "app-modeling", "app-validation", "app-usability"] },
 
   { id:'proj-medicare', name:'Medicare Claims Risk Stratification',
     org:'Independent project', who:null, when:"Jan–Mar 2026",
     blurb:"Built a SQL/DuckDB and Python pipeline on synthetic Medicare claims for 52,375 members. Tuned XGBoost, LightGBM, and Random Forest with Optuna, achieving a best AUROC of 0.72; targeting the top 1% captured twice the spending of a prior-year heuristic. A Tweedie regressor forecast cohort spending within 2% of actual, compared with 53% error for a log-target model. Added SHAP explanations, MLflow tracking, a Tableau dashboard, FHIR R4 export, and Docker packaging.",
     github:"https://github.com/nainikagupta02/medicare-risk-pipeline",
     tools:["Python", "SQL", "DuckDB", "Optuna", "XGBoost", "LightGBM", "Random Forest", "Tweedie regression", "SHAP", "MLflow", "Tableau", "FHIR R4", "Docker"],
-    cats:['cat-ml','cat-dataeng','cat-clinical'],
-    approach:['app-feateng','app-validation','app-interp','app-usability'] },
+    cats:["cat-clinical", "cat-ml"],
+    approach:["app-eda", "app-feateng", "app-modeling", "app-validation", "app-interp", "app-usability"] },
 
   { id:'proj-aml', name:"AML Mutation Prediction & Targeted Variant Detection",
     org:'Independent project', who:null, when:"Oct–Dec 2025",
     blurb:"Developed patient-grouped elastic-net models for FLT3-ITD and NPM1 from BEAT-AML RNA-seq. Frozen models achieved AUROCs of 0.873 and 0.964 on 151 external TCGA-LAML patients without refitting. Added MLflow tracking, gene-expression drift analysis, an out-of-distribution monitor, and a PyTorch benchmark that the linear models outperformed. A Nextflow pipeline using samtools, getITD, kallisto, and Pizzly recovered a 30-bp FLT3-ITD and the RUNX1-RUNX1T1 and PML-RARA fusions, with a preregistered negative control.",
     github:"https://github.com/nainikagupta02/AML-Genomics-Mutation-Prediction-and-Targeted-Variant-Detection",
     tools:["Python", "Elastic net", "PyTorch", "MLflow", "Drift analysis", "Out-of-distribution monitoring", "Nextflow", "samtools", "getITD", "kallisto", "Pizzly"],
-    cats:['cat-genomics','cat-ml','cat-dataeng'],
-    approach:["app-feateng", "app-validation", "app-interp", "app-usability"] },
+    cats:["cat-genomics", "cat-clinical", "cat-ml"],
+    approach:["app-feateng", "app-modeling", "app-validation", "app-interp", "app-usability"] },
 
   { id:'proj-pm25', name:"Environmental Exposures & Incident Type 2 Diabetes",
     org:'The University of Chicago', who:'Dr. Briseis Aschebrook-Kilfoy', when:"Apr–Jun 2026",
     blurb:"Curated SNOMED CT- and ICD-10-CM-coded electronic health records for 211,618 All of Us participants using SQL in BigQuery. Defined an incident type 2 diabetes cohort and handled missing data with multiple imputation in R. Used stratified Cox regression and quantile g-computation to study individual and mixture associations between environmental exposures and incident diabetes. Manuscript in preparation.",
     tools:["SQL", "BigQuery", "R", "SNOMED CT", "ICD-10-CM", "MICE", "Cox regression", "Quantile g-computation"],
-    cats:["cat-statsepi", "cat-dataeng", "cat-survival"],
-    approach:['app-eda','app-stats'] },
+    cats:["cat-clinical"],
+    approach:["app-eda", "app-modeling", "app-validation", "app-interp"] },
 
   { id:"proj-tcga-llm",
     name:"Zero-shot Classification of TCGA Pathology Reports",
@@ -474,29 +464,29 @@ const entries = [
     blurb:"Built a zero-shot classification pipeline for TCGA pathology reports using locally hosted Llama 3.1 8B and Qwen3 8B through Ollama, keeping reports on-device during inference. Achieved 97–99% accuracy on a balanced benchmark of 96 reports across six cancer types. Error analysis traced misclassifications to prompt truncation and lookalike histology.",
     github:"https://github.com/nainikagupta02/tcga_llm",
     tools:["Python", "Ollama", "Llama 3.1 8B", "Qwen3 8B", "Zero-shot classification", "Error analysis"],
-    cats:["cat-nlp", "cat-ml", "cat-clinical"],
+    cats:["cat-clinical", "cat-ml"],
     approach:["app-eda", "app-validation", "app-interp", "app-usability"] },
 
   { id:'proj-algae', name:'Microalgal Photosynthesis Modeling',
     org:'Plaksha University', who:'Dr. Saikat Chakraborty', when:null,
     blurb:"Developed a multi-scale mechanistic model of Chlorella sorokiniana photosynthesis in MATLAB, spanning pigment-trap light capture, thylakoid proton transport, and nutrient- and light-dependent lipid, starch, and protein production. Built ODEs for reaction kinetics and reaction-diffusion PDEs for proton transport, reduced the PDEs using the method of lines, and solved them with ode45 and pdepe.",
     tools:['MATLAB','ODEs','Reaction–diffusion PDEs','Method of lines','ode45 / pdepe'],
-    cats:['cat-systems'],
-    approach:[] },
+    cats:["cat-systems"],
+    approach:["app-modeling", "app-interp"] },
 
   { id:'proj-libraryrec', name:'Library Recommendation System',
     org:'Plaksha University', who:'Dr. Siddharth S', when:null,
     blurb:'A hybrid content-based and collaborative-filtering recommender built over more than 7,000 library transactions, covering scraping, preprocessing, and evaluation end to end. Optimizing SVD and KNN cut prediction error by 28% (RMSE 0.45).',
     tools:['Python','Recommendation systems','SVD','KNN'],
-    cats:['cat-ml','cat-dataeng'],
-    approach:['app-feateng','app-validation'] },
+    cats:["cat-ml"],
+    approach:["app-eda", "app-feateng", "app-modeling", "app-validation"] },
 ];
 
 const entryById = Object.fromEntries(entries.map(e=>[e.id,e]));
 
 const HEADER_TEXT = {
-  discipline: 'every project and research role i’ve worked on, pulled into orbit by the disciplines they share. the brighter suns are the fields i return to most.',
-  approach:   'the same work, regrouped by how it actually got done, from the first look at the data to something someone else can run.',
+  discipline: 'my projects and research roles, connected by the research areas they share. larger suns connect to more of my work.',
+  approach:   'the same work, connected by how i approached it, from preparing data and building models to interpreting results and making workflows reproducible.',
 };
 
 /* resolve css-var colors to literal hex/rgb once, for d3/svg use */
@@ -814,12 +804,12 @@ function openEntryPanel(d){
 
   panelBody.className = '';
   panelBody.innerHTML = `
-    <div class="panel-kicker">${currentLens === 'discipline' ? 'disciplines' : 'approach'}</div>
+    <div class="panel-kicker">${currentLens === 'discipline' ? 'research areas' : 'approach'}</div>
     <h2>${title}</h2>
     <div class="org">${d.org ? `<b>${d.org}</b>` : ''}${metaLine ? `<div class="when">${metaLine}</div>` : ''}</div>
     <div class="blurb">${d.blurb}</div>
     ${d.github ? `<a class="project-link" href="${d.github}" target="_blank" rel="noopener noreferrer">view code on github</a>` : ''}
-    <div class="section-label">${currentLens === 'discipline' ? 'disciplines' : 'approach stages'}</div>
+    <div class="section-label">${currentLens === 'discipline' ? 'research areas' : 'approaches'}</div>
     <div class="tag-row" id="panelCatRow">${catChips || '<span class="tag">not strongly tied to a stage here</span>'}</div>
     <div class="section-label">tools & methods</div>
     <div class="tag-row">${toolChips}</div>
